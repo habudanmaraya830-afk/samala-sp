@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>SAMALA SP</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--gold:#d4af37;--card:#141210;--line:#3a3220;--text:#f5efe0;--mute:#a89f8a}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--text);font:16px system-ui,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--line);color:var(--gold);font:700 22px Georgia,serif;letter-spacing:2px}
+main{max-width:480px;margin:auto;padding:16px 16px 90px}
+section,.tab{display:flex;flex-direction:column;gap:12px;animation:in .25s}
+[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+input,button{font:inherit;border-radius:12px;padding:14px;width:100%;min-width:0}
+input{background:var(--card);border:1px solid var(--line);color:var(--text)}
+input:focus,button:focus-visible{outline:2px solid var(--gold)}
+button{background:var(--gold);color:#000;border:0;font-weight:700}
+button.alt{background:none;color:var(--gold);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+label{color:var(--mute);font-size:14px}
+img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);align-self:center;background:var(--card)}
+.c{text-align:center;margin:0}.m{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+#msg{color:var(--gold);min-height:20px;margin:0 0 8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#000;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:var(--mute);border-radius:0;padding:14px 0;font-size:13px}
+nav button.on{color:var(--gold);box-shadow:inset 0 2px var(--gold)}
+#chat{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:2;animation:in .25s}
+.bar{display:flex;gap:6px;align-items:center;padding:8px;border-color:var(--line)}
+.bar button{width:auto;padding:10px}
+.bar img{width:40px;height:40px}
+.grow{flex:1;min-width:0}
+#body{flex:1;overflow:auto}
+.panel{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.panel button{width:auto;flex:1;padding:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;z-index:3;background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:12px;text-align:center}
+</style>
+</head>
+<body>
+<header>SAMALA SP</header>
+<main>
+<p id="msg" role="status">Loading…</p>
+
+<section id="auth" hidden>
+  <input id="phone" type="tel" placeholder="Phone with country code, e.g. 255712345678">
+  <input id="pass" type="password" placeholder="Password (6 or more characters)">
+  <div id="extra" hidden>
+    <input id="name" maxlength="40" placeholder="Your name">
+    <p><label>Profile picture (optional)<input id="pic" type="file" accept="image/*"></label></p>
+  </div>
+  <button id="go">Log in</button>
+  <button id="switch" class="alt">Create a new account</button>
+</section>
+
+<div id="home" hidden>
+  <div class="tab" id="t-chats">
+    <input type="search" placeholder="Search conversations" readonly data-step="2">
+    <p class="empty">No conversations yet.</p>
+    <button data-go="contacts">Start a new chat</button>
+  </div>
+
+  <div class="tab" id="t-status" hidden>
+    <button data-step="5">Add photo or video status</button>
+    <p class="empty">No status updates. Statuses will disappear after 24 hours.</p>
+  </div>
+
+  <div class="tab" id="t-calls" hidden>
+    <p class="empty">No calls yet.</p>
+    <button data-go="contacts">Find someone to call</button>
+  </div>
+
+  <div class="tab" id="t-contacts" hidden>
+    <input id="find" type="tel" placeholder="Phone number with country code">
+    <button id="findBtn">Search</button>
+    <div id="result" hidden>
+      <section>
+        <img id="rPhoto" alt="">
+        <p class="c" id="rName"></p>
+        <p class="c m" id="rStatus"></p>
+        <button id="openChat">Message</button>
+      </section>
+    </div>
+    <button class="alt" data-step="4">New group</button>
+  </div>
+
+  <div class="tab" id="t-profile" hidden>
+    <img id="myPhoto" alt="Your profile picture">
+    <p class="c m" id="myPhone"></p>
+    <input id="editName" maxlength="40" aria-label="Your name">
+    <label>Change picture<input id="editPic" type="file" accept="image/*"></label>
+    <button id="save">Save profile</button>
+    <button class="alt" data-step="7">Turn on notifications</button>
+    <button class="alt" data-step="4">Blocked users</button>
+    <button id="out" class="alt">Log out</button>
+  </div>
+
+  <nav>
+    <button data-go="chats" class="on">Chats</button>
+    <button data-go="status">Status</button>
+    <button data-go="calls">Calls</button>
+    <button data-go="contacts">Contacts</button>
+    <button data-go="profile">Profile</button>
+  </nav>
+
+  <div id="chat" hidden>
+    <div class="bar" style="border-bottom:1px solid var(--line)">
+      <button class="alt" id="back" aria-label="Back">←</button>
+      <img id="cPhoto" alt="">
+      <div class="grow"><div id="cName"></div><small class="m" id="cStatus"></small></div>
+      <button class="alt" data-step="6" aria-label="Voice call">📞</button>
+      <button class="alt" data-step="6" aria-label="Video call">🎥</button>
+      <button class="alt" id="more" aria-label="More options">⋮</button>
+    </div>
+    <div class="panel" id="menu" hidden>
+      <button class="alt" data-step="4">Block</button>
+      <button class="alt" data-step="4">Report</button>
+    </div>
+    <div id="body"><p class="empty">No messages yet.</p></div>
+    <div class="panel" id="emojis" hidden></div>
+    <div class="panel" id="files" hidden>
+      <button class="alt" data-step="3">Photo</button>
+      <button class="alt" data-step="3">Video</button>
+      <button class="alt" data-step="3">Document</button>
+    </div>
+    <div class="bar">
+      <button class="alt" id="emoji" aria-label="Emoji">😊</button>
+      <button class="alt" id="attach" aria-label="Attach">📎</button>
+      <input class="grow" id="text" placeholder="Message">
+      <button class="alt" data-step="3" aria-label="Voice message">🎤</button>
+      <button data-step="2">Send</button>
+    </div>
+  </div>
+</div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
